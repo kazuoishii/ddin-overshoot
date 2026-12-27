@@ -2,7 +2,17 @@
 
 Interactive companion site for the DDIN-Overshoot delayed-peak model in financial markets.
 
-**GitHub Pages entry point:** `index.html`
+**Interactive simulator (GitHub Pages):** https://kazuoishii.github.io/ddin-overshoot/
+
+## Associated manuscript
+
+**Ishii, K., & Sugiyama, N.** *DDIN-Overshoot: Sign-Specific Co-Occurrence and Delayed Peaks in Equity and Energy Markets.* Manuscript.
+
+Suggested citation while bibliographic publication details are pending:
+
+> Ishii, K., & Sugiyama, N. (n.d.). *DDIN-Overshoot: Sign-Specific Co-Occurrence and Delayed Peaks in Equity and Energy Markets* [Manuscript]. Suwa University of Science.
+
+The final journal, year, volume, pages, and DOI should replace this provisional citation when assigned. A versioned research-data DOI will be added after the complete empirical replication package has been assembled and deposited in Zenodo.
 
 ## What this repository currently contains
 
@@ -25,7 +35,9 @@ Open `index.html` in a modern browser. The simulator is client-side and uses syn
 
 ## GitHub Pages
 
-In the repository settings, enable **Pages** and select the `main` branch and `/ (root)` as the deployment source. The published site will use the repository's `index.html`.
+The site is published from the `main` branch, root directory. Open:
+
+https://kazuoishii.github.io/ddin-overshoot/
 
 ## Data and provenance
 
@@ -35,4 +47,4 @@ The legacy archive documents its upstream public series and hashes in `source_ma
 
 ## Current release status
 
-This is a release candidate for the simulator and repository structure. The empirical replication bundle for the later manuscript is still under assembly and should not be described as complete.
+The interactive simulator and repository structure are public. The complete empirical replication bundle for the later manuscript is still under assembly and should not be described as complete. The Zenodo DOI will be added after the complete, checked empirical package is deposited and a version is published.
