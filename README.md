@@ -45,6 +45,10 @@ The demo CSV is an exported synthetic simulation sample. It is included to demon
 
 The legacy archive documents its upstream public series and hashes in `source_manifest.json`. Upstream source snapshots are fetched by the included script on first run; provider revisions may change rerun results. Respect each provider's terms when retrieving or redistributing source data.
 
+## Empirical reproducibility inventory
+
+The manuscript-linked Appendix A–F asset checklist and current release status are maintained in [`docs/empirical-release-inventory.md`](docs/empirical-release-inventory.md). This inventory distinguishes confirmed files from assets that still need to be recovered; it does not claim the final empirical replication package is complete.
+
 ## Current release status
 
 The interactive simulator and repository structure are public. The complete empirical replication bundle for the later manuscript is still under assembly and should not be described as complete. The Zenodo DOI will be added after the complete, checked empirical package is deposited and a version is published.
