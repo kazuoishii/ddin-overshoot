@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive synthetic-data laboratory for the DDIN-Overshoot delayed-peak model in financial markets. All network structures and weights are hypothetical.">
+<title>DDIN-Overshoot Lab | Financial Markets</title>
+<style>
+:root{color-scheme:dark;--bg:#0b111b;--panel:#111b29;--line:#27364a;--muted:#9faec3;--white:#f0f5fc;--cyan:#66e2d2;--blue:#90adff;--amber:#f3bb78;--mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 82% -10%,#16283b,transparent 46%),var(--bg);color:var(--white);font:16px/1.6 system-ui,"Hiragino Sans","Yu Gothic",sans-serif}
+button,input,select{font:inherit}
+button,select,input[type=number]{color:var(--white);background:#152234;border:1px solid var(--line);border-radius:7px}
+button{cursor:pointer;line-height:1.25;padding:9px 12px}
+button:hover{border-color:var(--cyan)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+a{color:var(--cyan)}
+.shell{width:min(1480px,calc(100% - 72px));margin:auto}
+.top{border-bottom:1px solid var(--line);background:#0d1723}
+.top-inner{height:66px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--white);font-weight:740;font-size:20px;letter-spacing:-.035em;white-space:nowrap}
+.brand small{font:700 .7rem var(--mono);color:var(--cyan);margin-left:3px;letter-spacing:.1em}
+.mark{color:var(--cyan);border:1px solid #3c756e;background:#192e36;display:grid;place-items:center;width:33px;height:33px;border-radius:8px;font-size:21px}
+.accent{color:var(--cyan)}
+nav{display:flex;gap:5px}
+nav button{background:transparent;border-color:transparent;color:var(--muted);font-size:.91rem}
+nav button[aria-pressed=true]{color:var(--cyan);background:#19313b;border-color:#31525a}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:28px;padding:36px 0 27px}
+.eyebrow{font:650 .73rem/1.4 var(--mono);letter-spacing:.12em;color:var(--cyan);margin:0 0 6px}
+h1,h2,p{margin-top:0}
+h1{font-size:clamp(1.65rem,3.35vw,3rem);letter-spacing:-.055em;margin:6px 0;line-height:1.24}
+h1 em{font-style:normal;color:var(--cyan)}
+.lede{color:var(--muted);margin:8px 0 0}
+.mode{min-width:165px;display:grid;gap:4px;color:var(--muted);font-size:.88rem}
+select{appearance:none;padding:7px 33px 7px 10px;min-height:37px;background:#152234 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23a5b5cb' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center}
+.layout{display:grid;grid-template-columns:258px minmax(0,1fr);gap:16px;align-items:start}
+.content{display:grid;gap:16px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;min-width:0}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h2{margin:0;font-weight:700;font-size:1.13rem;line-height:1.35;letter-spacing:-.025em}
+.params{padding:17px}
+.subtle{color:#d3e2f7;font-size:.84rem;white-space:nowrap}
+.scenario-tabs{margin:16px 0;display:flex;gap:6px;padding:4px;background:#0c1521;border:1px solid var(--line);border-radius:8px}
+.scenario-tabs button{flex:1;padding:7px 3px;font-size:.85rem;background:transparent;border-color:transparent;color:var(--muted)}
+.scenario-tabs button[aria-pressed=true]{color:var(--cyan);background:#1b3441;border-color:#2f5561}
+.control{display:block;margin:0 0 13px}
+.control-line{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:.85rem}
+.control output{font:600 .82rem var(--mono);color:var(--cyan);background:#172c36;border-radius:4px;padding:3px 6px}
+input[type=range]{display:block;width:100%;margin:7px 0 0;accent-color:var(--cyan);cursor:pointer;height:19px}
+.inputs{display:grid;gap:4px;font-size:.86rem;margin-top:14px}
+.advanced{margin-top:12px;padding:11px 0;border-top:1px solid var(--line);font-size:.86rem}
+summary{cursor:pointer;color:#d8e8f8}
+.advanced-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.advanced input{width:100%;padding:4px}
+.muted{color:var(--muted);font-size:.82rem}
+.advanced p{margin-bottom:0}
+.button{background:#1b3441;border-color:#31555e;color:#b6f6ec}
+.block{width:100%;margin-top:5px;font-size:.86rem}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{min-height:106px;padding:12px 17px;display:grid;align-content:center;gap:2px}
+.stat span{font-size:.86rem;color:#c1cce0}
+.stat strong{font:600 clamp(1.15rem,2.45vw,2rem)/1.18 var(--mono);color:var(--cyan);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.stat:nth-child(3) strong{color:var(--amber)}
+.stat small{color:var(--muted);font-size:.77rem}
+.plots{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(265px,1fr);gap:14px}
+.chart-card,.network-card,.results{padding:16px}
+.chart-options,.pair{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 0;font-size:.83rem}
+.check{display:flex;align-items:center;gap:5px;cursor:pointer;color:#c6d3e4}
+input[type=checkbox]{accent-color:var(--cyan)}
+.pair label{display:flex;align-items:center;gap:5px;color:var(--muted)}
+.plot{width:100%;margin:10px 0 0;background:#0d1624;border-radius:8px;overflow:hidden}
+.plot svg{display:block;width:100%;height:auto;min-height:230px;touch-action:pan-y}
+.plot text,#network text{font:12px var(--mono);fill:var(--muted)}
+.plot .axis{fill:#bcc9db}
+.plot .time-label{fill:#dceaf8}
+.legend{display:flex;flex-wrap:wrap;gap:3px 7px;margin-top:8px}
+.legend button{display:flex;align-items:center;gap:5px;color:#d7e1ef;font-size:.76rem;padding:5px 6px;background:transparent;border-color:transparent}
+.legend button[aria-pressed=true]{background:#1c2d42;border-color:#3b526a}
+.swatch{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--series)}
+.stamp{color:var(--cyan);background:#19343d;border-radius:6px;padding:4px 7px;white-space:nowrap;font:600 .78rem var(--mono)}
+#network{margin:10px 0 2px;background:#0d1624;border-radius:8px}
+#network svg{width:100%;height:auto;display:block}
+#network text{font-family:system-ui,sans-serif;font-size:13px;fill:#e7f0fa;paint-order:stroke;stroke:#0d1624;stroke-width:3px;stroke-linejoin:round}
+#network g[role=button]{cursor:pointer}
+.caption{color:var(--muted);margin:4px 0 9px;font-size:.78rem;line-height:1.45}
+.timeline{display:flex;align-items:center;gap:10px}
+.timeline input{margin:0}
+#snapshot{min-height:1.25em;margin:5px 0 0}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:11px;font-size:.84rem;text-align:right}
+td,th{padding:8px 11px;border-bottom:1px solid #233247}
+thead th{color:var(--muted);font-weight:550}
+td:first-child,th:first-child{text-align:left}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+tbody tr.selected{background:#17273a}
+td{font-variant-numeric:tabular-nums}
+.methods{padding:14px 17px}
+.methods p{margin:10px 0 0;color:#bfccdf;font-size:.9rem}
+.formula{font-family:var(--mono);overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.8rem;margin-top:26px;padding:15px 0 22px}
+@media(max-width:1100px){.shell{width:calc(100% - 36px)}.layout{grid-template-columns:220px minmax(0,1fr)}.plots{grid-template-columns:1fr}.network-card #network{max-width:420px;margin-inline:auto}}
+@media(max-width:700px){.shell{width:calc(100% - 24px)}.top-inner{height:auto;min-height:64px;flex-wrap:wrap;gap:6px;padding:10px 0}nav button{padding:6px;font-size:.79rem}.intro{align-items:start;flex-direction:column;gap:13px;padding:22px 0 17px}.layout{grid-template-columns:1fr}.stat{padding:8px}.stat span{font-size:.78rem}.stat small{font-size:.72rem}.params,.chart-card,.network-card,.results{padding:12px}#controls{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.stat strong{font-size:1.02rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.top-actions{display:flex;align-items:center;gap:16px}
+.language{display:none}
+.language button{display:none}
+
+.context-line{font:.77rem/1.3 var(--mono);color:#b4c5dd;margin:0 0 8px}
+html[lang=en] h1{letter-spacing:-.06em}
+@media(max-width:700px){.top-actions{gap:6px;flex-wrap:wrap}}
+nav a{display:inline-flex;align-items:center;padding:9px 12px;border:1px solid transparent;border-radius:7px;color:var(--muted);font-size:.91rem;line-height:1.25;text-decoration:none}
+nav a:hover{border-color:var(--cyan)}
+nav a[aria-current=page]{color:var(--cyan);background:#19313b;border-color:#31525a}
+@media(max-width:700px){nav a{padding:6px;font-size:.79rem}nav{flex-wrap:wrap}}
+
+.repro{padding:16px;margin-top:18px}.repro p{margin-bottom:.55rem}.repro p:last-child{margin:0}.repro h2{margin-bottom:.55rem}.repro code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="top"><div class="shell top-inner">
+  <div class="brand"><span class="mark" aria-hidden="true">◈</span><span>DDIN<span class="accent">·</span>Overshoot <small>LAB</small></span></div>
+  <div class="top-actions"><nav aria-label="Research modes"><button id="showLab" aria-pressed="true">Network lab</button><button id="showTheory" aria-pressed="false">Manuscript model</button></nav></div>
+</div></header>
+<main class="shell">
+  <section class="intro">
+    <div><p class="eyebrow">DYNAMIC GLOBAL DENSITY INTERDEPENDENCE NETWORK OVERSHOOT</p>
+    <h1>Cascading shocks, <em>delayed peaks</em></h1>
+    <p class="lede">Trace shock transmission and test amplification and unique peak timing.</p></div>
+    <div class="mode"><span>DOMAIN</span><strong>Financial markets</strong></div>
+  </section>
+  <div id="lab">
+    <p class="context-line" id="model-context">Synthetic data · provisional network model</p>
+    <div class="layout">
+      <aside class="card params">
+        <div class="card-head"><div><div class="eyebrow">PARAMETERS</div><h2>Experiment settings</h2></div><button class="subtle" id="reset">Reset</button></div>
+        <div class="scenario-tabs" aria-label="Scenario to edit"><button id="editA" aria-pressed="true">Scenario A</button><button id="editB" aria-pressed="false">Scenario B</button></div>
+        <div id="controls"></div>
+        <div class="inputs"><label for="source">Shock origin</label><select id="source"></select></div>
+        <details class="advanced"><summary>Reproducibility and observation window</summary>
+          <div class="advanced-grid"><label>Random seed<input id="seed" type="number" min="0" max="4294967295" value="42"></label><label>Final step H<input id="horizon" type="number" min="3" max="60" value="24"></label></div>
+          <p class="muted">A and B share random draws; each scenario uses 256 synthetic trials.</p>
+        </details>
+        <button class="button block" id="copy">Copy Scenario A to B</button>
+      </aside>
+      <div class="content">
+        <section class="stats" aria-label="Metrics for the selected series">
+          <article class="card stat"><span>Peak time</span><strong id="peak-time">—</strong><small id="peak-status">—</small></article>
+          <article class="card stat"><span>Overshoot</span><strong id="overshoot">—</strong><small>Window maximum − initial value</small></article>
+          <article class="card stat"><span>Scenario B − A</span><strong id="delta">—</strong><small>Difference in overshoot</small></article>
+        </section>
+        <div class="plots">
+          <section class="card chart-card">
+            <div class="card-head chart-head"><div><div class="eyebrow">TIME SERIES</div><h2 id="chart-title">Node response over time</h2></div><button class="subtle" id="export">Export CSV</button></div>
+            <div class="chart-options"><select id="metric" aria-label="Time-series metric"><option value="response">Node response</option><option value="density">Sign-specific excess co-occurrence</option></select><label class="check"><input id="compare" type="checkbox" checked> Overlay A/B</label></div>
+            <div class="pair" id="pair-controls" hidden><label>Partner node<select id="partner"></select></label><label>Signs<select id="sign"><option value="1,1"> + / + </option><option value="-1,-1"> - / - </option><option value="1,-1"> + / - </option><option value="-1,1"> - / + </option></select></label></div>
+            <div id="plot" class="plot"></div>
+            <div id="legend" class="legend" aria-label="Select a node"></div>
+          </section>
+          <section class="card network-card">
+            <div class="card-head"><div><div class="eyebrow">TRANSMISSION</div><h2>Transmission network</h2></div><b class="stamp" id="now">t = 0</b></div>
+            <div id="network"></div>
+            <p class="caption">Arrows indicate assumed directions. Edge width tracks mean transmission; node area tracks absolute mean response.</p>
+            <div class="timeline"><button class="subtle" id="play" aria-pressed="false">Play</button><input type="range" id="time" min="0" max="24" value="0" aria-label="Displayed time step"></div>
+            <p id="snapshot" class="muted" aria-live="off"></p>
+          </section>
+        </div>
+        <section class="card results"><div class="card-head"><div><div class="eyebrow">PEAK ANALYSIS</div><h2 id="table-title">Peak comparison</h2></div><span class="muted">A / B</span></div><div class="scroll"><table><thead><tr><th scope="col">Series</th><th scope="col">A peak time</th><th scope="col">A overshoot</th><th scope="col">B peak time</th><th scope="col">B overshoot</th><th scope="col">Overshoot difference</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+        <details class="card methods"><summary>Provisional network model and metric definitions</summary>
+          <p id="method-weights" data-i18n-html>Each directed edge j → i has a fixed weight w<sub>ij</sub>. Its transmission coefficient is c·w<sub>ij</sub>·σ(k(|X<sub>j,t</sub>| − θ)). Here σ(z) = 1/(1 + exp(−z)), c is coupling strength, k is slope, and θ is the activation threshold.</p>
+          <p class="formula">Xᵢ,ₜ₊₁ = 0.52 Xᵢ,ₜ + c tanh(Σⱼ wᵢⱼ σ(k(|Xⱼ,ₜ| − θ)) Xⱼ,ₜ) + s꜀ ℓᵢ Fₜ₊₁ + sᵢ εᵢ,ₜ₊₁</p>
+          <p id="method-shock" data-i18n-html>The initial shock is added to the source node at t = 0. F is a unit-variance AR(1) process with coefficient 0.6; ε denotes independent standard-normal noise for each node and step. Node loadings ℓ are 1, 0.91, 0.83, 0.77, and 0.66 in node order. Positive financial responses represent downside movement. Network arrows and weights are assumptions for this synthetic experiment.</p>
+          <p id="method-density" data-i18n-html>The manuscript-defined excess co-occurrence, P(Eᵢ∩Eⱼ) − P(Eᵢ)P(Eⱼ), is computed across 256 trials at each time step and reported in percentage points. For sign s, an exceedance is defined by sX &gt; q. The empirical analysis instead computes this measure from observed time series within each block.</p>
+          <p id="method-peak" data-i18n-html>All tied maximum times within the observation window are reported. A maximum at the final step is labelled “Window boundary.” Numerical tolerance is 10⁻¹⁰ × max(1, |maximum|, |initial value|). Overshoot is max(0, maximum − initial value). Network arrows, weights, and sigmoid activation are assumptions used only in this synthetic experiment.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+  <div id="theory" hidden>
+    <div class="layout">
+      <aside class="card params"><div class="card-head"><div><div class="eyebrow">MANUSCRIPT §3.1</div><h2>Recurrence settings</h2></div></div>
+        <div class="scenario-tabs"><button id="theoryUnique">Unique peak</button><button id="theoryTie">Tied peak</button></div>
+        <div id="theory-controls"></div>
+      </aside>
+      <div class="content">
+        <section class="stats"><article class="card stat"><span>Initial-growth margin</span><strong id="theory-margin"></strong><small>B − (1 − λ)A</small></article><article class="card stat"><span>Window peak time</span><strong id="theory-peak"></strong><small id="theory-status"></small></article><article class="card stat"><span>Overshoot</span><strong id="theory-overshoot"></strong><small>Within the observation window</small></article></section>
+        <section class="card chart-card"><div class="card-head"><div><div class="eyebrow">GEOMETRIC LAG</div><h2>Response with two decay rates</h2></div></div><div id="theory-plot" class="plot"></div></section>
+        <section class="card methods theory-methods"><h2>Amplification and peak identification</h2>
+          <p class="formula">x₀ = A,　xₕ₊₁ = λxₕ + Bρʰ,　A, B ≥ 0,　0 &lt; λ, ρ &lt; 1</p>
+          <p>By Theorem 1, xₕ exceeds x₀ for some h ≥ 1 if and only if B &gt; (1 − λ)A. Corollary 1 characterizes a unique delayed peak inside the observation window by a positive preceding difference and a negative following difference.</p>
+          <p>Source: Ishii &amp; Sugiyama, DDIN-Overshoot manuscript for Symmetry, Section 3.1, Theorem 1 and Corollary 1. Presets reproduce examples in the manuscript; h denotes an observation block.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <section class="card repro" aria-labelledby="repro-heading">
+    <h2 id="repro-heading">Reproduce empirical Tables F1 and F2</h2>
+    <p id="repro-zip" data-i18n-html>Extract the supplementary archive <code>DDIN_Overshoot_Reproducibility.zip</code>.</p>
+    <p id="repro-run" data-i18n-html>In <code>appendix_f_backtest/</code>, run <code>node reproduce_tables.mjs</code> to generate the CSV files for Tables F1 and F2. Node.js 18 or later is required. No sign-in or internet connection is needed.</p>
+  </section>
+  <footer><span>DDIN-Overshoot Lab</span><span id="model-note">Synthetic data · provisional network model</span></footer>
+</main>
+<script>
+(()=>{
+const defaults = { coupling:.72, slope:5, gate:.43, shock:1.2, common:.10, specific:.12, cutoff:.32, seed:42, horizon:24, source:0 };
+const domains = {
+  finance:{label:'Financial markets', nodes:['Brent','WTI','U.S. Equities','NASDAQ','Henry Hub'], edges:[[0,1,.74],[0,2,.56],[1,2,.44],[2,3,.8],[1,4,.67],[4,0,.26],[3,1,.26]], unit:'steps', signal:'downside'}
+};
+function sigmoid(a){return 1/(1+Math.exp(-a));}
+
+function randomNormal(seed){
+  let state=seed>>>0;
+  function uniform(){
+    state=(state+0x6D2B79F5)>>>0;
+    let x=Math.imul(state^(state>>>15),1|state);
+    x^=x+Math.imul(x^(x>>>7),61|x);
+    return ((x^(x>>>14))>>>0)/4294967296;
+  }
+  return ()=>Math.sqrt(-2*Math.log(1-uniform()))*Math.cos(2*Math.PI*uniform());
+}
+function simulate(p, domain, samples=256){
+  const n=domain.nodes.length, H=p.horizon;
+  const panel=Array.from({length:H+1},()=>[]);
+  const normal=randomNormal(p.seed);
+  const loading=[1,.91,.83,.77,.66];
+  const gates=[];
+  const response=Array.from({length:n},()=>Array(H+1).fill(0));
+  for(let trial=0;trial<samples;trial++){
+    let common=normal();
+    let x=Array.from({length:n},(_,i)=>(i===p.source?p.shock:0)+p.common*loading[i]*common+p.specific*normal());
+    panel[0].push(x);
+    for(let t=1;t<=H;t++){
+      common=.6*common+.8*normal();
+      const impact=Array(n).fill(0);
+      for(const [j,i,w] of domain.edges){
+        impact[i]+=w*sigmoid(p.slope*(Math.abs(x[j])-p.gate))*x[j];
+      }
+      x=x.map((value,i)=>.52*value+p.coupling*Math.tanh(impact[i])+p.common*loading[i]*common+p.specific*normal());
+      panel[t].push(x);
+    }
+  }
+  for(let t=0;t<=H;t++){
+    for(const row of panel[t]) for(let i=0;i<n;i++) response[i][t]+=row[i]/samples;
+    gates.push(domain.edges.map(([j,,w])=>p.coupling*w*panel[t].reduce((sum,row)=>sum+sigmoid(p.slope*(Math.abs(row[j])-p.gate)),0)/samples));
+  }
+  return {response,panel,gates,params:{...p}};
+}
+function density(result,i,j,signI=1,signJ=1){
+  const q=result.params.cutoff;
+  return result.panel.map(rows=>{
+    let a=0,b=0,both=0;
+    for(const row of rows){
+      const first=signI*row[i]>q, second=signJ*row[j]>q;
+      a+=Number(first);b+=Number(second);both+=Number(first&&second);
+    }
+    return both/rows.length-(a/rows.length)*(b/rows.length);
+  });
+}
+function peak(values){
+  const max=Math.max(...values);
+  const epsilon=1e-10*Math.max(1,Math.abs(max),Math.abs(values[0]));
+  const times=values.flatMap((v,i)=>max-v<=epsilon?[i]:[]);
+  const overshoot=Math.max(0,max-values[0]);
+  const end=values.length-1, t=times[0];
+  const status=times.length===values.length?'Flat':times.length>1?'Tied maximum':t===end?'Window boundary':t===0?'Initial maximum':max<=epsilon?'Nonpositive maximum':'Unique delayed peak';
+  return {max, times, overshoot:overshoot>epsilon?overshoot:0, status};
+}
+function geometric({a,b,lambda,rho,h}){
+  const data=[a];
+  for(let t=0;t<h;t++) data.push(lambda*data[t]+b*rho**t);
+  return data;
+}
+
+const english = { 'Flat':'Flat', 'Tied maximum':'Tied maximum', 'Window boundary':'Window boundary', 'Initial maximum':'Initial maximum', 'Nonpositive maximum':'Nonpositive maximum', 'Unique delayed peak':'Unique delayed peak' };
+const modelMarkup = {
+  'repro-zip':'Extract the DDIN-Overshoot paper’s supplementary archive <code>DDIN_Overshoot_Reproducibility.zip</code>.',
+  'repro-run':'In <code>appendix_f_backtest/</code>, run <code>node reproduce_tables.mjs</code> to generate the CSVs for Tables F1 and F2. Node.js 18 or later is required. No sign-in or Internet access is needed.', 
+  'method-weights':'Each directed edge j → i has a fixed weight w<sub>ij</sub>. Its transmission coefficient is c·w<sub>ij</sub>·σ(k(|X<sub>j,t</sub>| − θ)). Here σ(z) = 1/(1 + exp(−z)), c is coupling, k is the slope and θ is the activation threshold.',
+  'method-shock':'The initial shock is added at the source at t=0. F is a unit-variance AR(1) with coefficient 0.6, and ε denotes independent standard normal draws for each node and step. The node loadings ℓ are 1, 0.91, 0.83, 0.77 and 0.66 in node order. Positive financial responses denote downward movement. All network links and weights are hypothetical.',
+  'method-density':'The manuscript’s excess co-occurrence P(Eᵢ∩Eⱼ) − P(Eᵢ)P(Eⱼ) is evaluated at each step across 256 trials and shown in percentage points. The event for sign s is sX &gt; q. The manuscript’s empirical analysis computes it from time-series observations within each block.',
+  'method-peak':'Tied maximum times are listed together. A maximum at the end of the window is marked as a window boundary. The numerical tolerance is 10⁻¹⁰ × max(1, |maximum|, |initial value|). Overshoot is max(0, maximum − initial value). The directed links, edge weights and sigmoid are assumptions for this synthetic experiment.'
+};
+const staticText=[];
+const staticAttributes=[];
+const markup=[];
+let language='en';
+const translate=(s)=>s;
+const isEnglish=()=>true;
+function collectStrings(){
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode()){
+    const node=walker.currentNode;
+    if(node.parentElement?.closest('script, style, .language, [data-i18n-html]')) continue;
+    const original=node.nodeValue;
+    const key=original.trim();
+    if(Object.hasOwn(english,key)) staticText.push({node,original,key});
+  }
+  for(const node of document.querySelectorAll('[aria-label]')){
+    if(Object.hasOwn(english,node.getAttribute('aria-label'))) staticAttributes.push([node,node.getAttribute('aria-label')]);
+  }
+  for(const node of document.querySelectorAll('[data-i18n-html]')) markup.push([node,node.innerHTML]);
+}
+function applyLanguage(lang){
+  language=lang==='ja'?'ja':'en';
+  document.documentElement.lang=language;
+  for(const {node,original,key} of staticText) node.nodeValue=isEnglish()?original.replace(key,translate(key)):original;
+  for(const [node,key] of staticAttributes) node.setAttribute('aria-label',translate(key));
+  for(const [node,original] of markup) node.innerHTML=isEnglish()?modelMarkup[node.id]:original;
+  for(const button of document.querySelectorAll('.language button')) button.setAttribute('aria-pressed',button.dataset.lang===language);
+}
+
+const tr=translate;
+
+const $=id=>document.getElementById(id);
+const colors=['#66e2d2','#83adff','#fac17d','#c8a8fd','#f78c9e'];
+const config={
+  coupling:['Coupling strength c',0,1,.01], slope:['Sigmoid slope k',.5,16,.1],
+  gate:['Activation threshold θ',0,2,.01], shock:['Initial shock',-2,3,.01],
+  common:['Common-factor variation',0,.8,.01], specific:['Idiosyncratic variation',0,.8,.01],
+  cutoff:['Exceedance threshold q',.01,2,.01]
+};
+const theoryConfig={
+  a:['Initial response A',0,.2,.001], b:['Additional contribution B',0,.2,.001],
+  lambda:['Response retention λ',.01,.99,.01], rho:['Contribution decay rate ρ',.01,.99,.01],
+  h:['Final block H',2,30,1]
+};
+const theoryDefaults={a:.04,b:.02,lambda:.75,rho:.5,h:5};
+const theory={...theoryDefaults};
+const makeConditions=()=>[{...defaults},{...defaults,coupling:.29,gate:.69}];
+let conditions=makeConditions();
+let active=0, focus=2, frame=1, timer=null, pending=0;
+let computed=[], domain=domains.finance;
+let chartScale=null;
+const decimal=(number, digits=3)=>number.toFixed(digits);
+const plus=(number,digits=3)=>Math.abs(number)<.5*10**-digits?decimal(0,digits):number<0?'−'+decimal(-number,digits):'+'+decimal(number,digits);
+const times=(indices,prefix)=>indices.length>5?prefix+indices[0]+'–'+indices.at(-1)+(isEnglish()?' (tied)':'（Tied maximum）'):indices.map(i=>prefix+i).join(' / ');
+const options=(values,exclude=-1)=>values.map((name,i)=>i===exclude?'':`<option value="${i}">${tr(name)}</option>`).join('');
+const isDensity=()=>$('metric').value==='density';
+const signPair=()=>$('sign').value.split(',').map(Number);
+
+function registerRanges(parent,schema,update,namespace){
+  $(parent).innerHTML=Object.entries(schema).map(([key,[label,min,max,step]])=>
+    `<label class="control"><span class="control-line"><span id="${namespace}-${key}-label">${tr(label)}</span><output for="${namespace}-${key}" id="${namespace}-${key}-value"></output></span><input id="${namespace}-${key}" type="range" aria-labelledby="${namespace}-${key}-label" min="${min}" max="${max}" step="${step}"></label>`).join('');
+  for(const key of Object.keys(schema)){
+    $(namespace+'-'+key).addEventListener('input',event=>update(key,Number(event.target.value)));
+  }
+}
+function syncRanges(schema,params,namespace){
+  for(const [key,[,,,step]] of Object.entries(schema)){
+    const id=namespace+'-'+key;
+    $(id+'-label').textContent=tr(schema[key][0]);
+    const digits=String(step).split('.')[1]?.length??0;
+    $(id).value=params[key];
+    $(id+'-value').textContent=decimal(params[key],digits);
+  }
+}
+function syncLabControls(){
+  syncRanges(config,conditions[active],'p');
+  $('source').innerHTML=options(domain.nodes);
+  $('source').value=conditions[active].source;
+  $('seed').value=conditions[0].seed;
+  $('horizon').value=conditions[0].horizon;
+  $('editA').setAttribute('aria-pressed',active===0);
+  $('editB').setAttribute('aria-pressed',active===1);
+  $('copy').textContent=tr(active===0?'Copy Scenario A to B':'Copy Scenario B to A');
+}
+function syncPartner(){
+  const prior=$('partner').value;
+  $('partner').innerHTML=options(domain.nodes,focus);
+  if(prior!==''&&Number(prior)!==focus) $('partner').value=prior;
+  if($('partner').value==='') $('partner').value=String((focus+1)%domain.nodes.length);
+}
+function choose(i,origin){
+  focus=i;
+  syncPartner();
+  render();
+  if(origin==='legend') $('legend').querySelector(`[data-node="${i}"]`).focus();
+  if(origin==='network') $('network').querySelector(`[data-node="${i}"]`).focus();
+}
+function displayed(){
+  if(!isDensity()) return computed.map(c=>c.response);
+  const partner=Number($('partner').value);
+  return computed.map(c=>[density(c,focus,partner,...signPair()).map(value=>value*100)]);
+}
+function recompute(){
+  pending=0;
+  computed=conditions.map(p=>simulate(p,domain));
+  frame=Math.min(frame,conditions[0].horizon);
+  render();
+}
+function schedule(){
+  if(!pending) pending=requestAnimationFrame(recompute);
+}
+function summary(series){
+  const a=peak(series[0]), b=peak(series[1]);
+  const current=active===0?a:b;
+  $('peak-time').textContent=times(current.times,'t');
+  $('peak-status').textContent=`${tr(active===0?'Scenario A':'Scenario B')} · ${tr(current.status)}`;
+  $('overshoot').textContent=decimal(current.overshoot)+(isDensity()?' pp':'');
+  $('delta').textContent=plus(b.overshoot-a.overshoot)+(isDensity()?' pp':'');
+}
+function drawChart(element,datasets,options){
+  const W=600,H=300,L=66,R=22,T=33,B=49;
+  const values=datasets.flatMap(set=>set.values);
+  const highest=Math.max(...values,0), lowest=Math.min(...values,0);
+  const magnitude=Math.max(highest-lowest,options.unit.endsWith('(pp)')?.2:.005);
+  const raw=magnitude/4;
+  const base=10**Math.floor(Math.log10(raw));
+  const step=[1,2,2.5,5,10].map(x=>x*base).find(x=>x>=raw);
+  const bottom=Math.floor(lowest/step)*step;
+  const top=Math.max(bottom+step,Math.ceil(highest/step)*step);
+  const last=datasets[0].values.length-1;
+  const x=t=>L+(W-L-R)*t/last;
+  const y=v=>T+(H-T-B)*(top-v)/(top-bottom);
+  const ticks=Array.from({length:1+Math.round((top-bottom)/step)},(_,i)=>bottom+i*step);
+  const xTicks=[...new Set(Array.from({length:7},(_,i)=>Math.round(last*i/6)))];
+  const selected=datasets.find(s=>s.highlight);
+  const horizontal=ticks.map(v=>`<path d="M${L} ${y(v)}H${W-R}" stroke="${Math.abs(v)<1e-12?'#5d7089':'#243449'}"/><text x="${L-9}" y="${y(v)+4}" text-anchor="end">${Math.abs(v)<1e-12?'0':Number(v.toPrecision(5))}</text>`).join('');
+  const vertical=xTicks.map(t=>`<path d="M${x(t)} ${T}V${H-B}" stroke="#1e2d41"/><text x="${x(t)}" y="${H-B+21}" text-anchor="middle">${t}</text>`).join('');
+  const paths=datasets.map(set=>{
+    const points=set.values.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+    return `<polyline points="${points}" fill="none" stroke="${set.color}" stroke-width="${set.highlight?2.8:1.7}" opacity="${set.highlight?1:(set.dash?.50:.67)}" ${set.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round"/>`;
+  }).join('');
+  const marks=selected?peak(selected.values).times.slice(0,8).map(t=>`<circle cx="${x(t)}" cy="${y(selected.values[t])}" r="4" fill="${selected.color}" stroke="#0d1624" stroke-width="1.5"><title>${tr('Peak time')} ${t} · ${decimal(selected.values[t])}</title></circle>`).join(''):'';
+  const cursor=options.frame===undefined?'':`<path d="M${x(options.frame)} ${T}V${H-B}" stroke="#9ab1d1" stroke-dasharray="3 4"/><text class="time-label" x="${x(options.frame)}" y="${T-8}" text-anchor="middle">t${options.frame}</text>`;
+  $(element).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${options.label}"><text class="axis" x="${L}" y="15">${options.unit}</text>${horizontal}${vertical}${cursor}${paths}${marks}<text class="axis" x="${W-R}" y="${H-8}" text-anchor="end">${options.xLabel}</text></svg>`;
+  if(element==='plot') chartScale={W,L,R,last};
+}
+function drawNetwork(){
+  const oldNode=document.activeElement?.closest('#network [data-node]')?.dataset.node;
+  const coords=[[78,63],[231,52],[244,158],[150,230],[58,163]];
+  const data=computed[active];
+  const sizes=domain.nodes.map((_,i)=>Math.sqrt(14**2+Math.min(3,Math.abs(data.response[i][frame]))*122));
+  const edges=domain.edges.map(([from,to],i)=>{
+    const [a,b]=coords[from], [c,d]=coords[to];
+    const length=Math.hypot(c-a,d-b), ux=(c-a)/length, uy=(d-b)/length;
+    const x1=a+sizes[from]*ux,y1=b+sizes[from]*uy;
+    const x2=c-(sizes[to]+6)*ux,y2=d-(sizes[to]+6)*uy;
+    const coefficient=data.gates[frame][i];
+    const width=.75+5*coefficient;
+    const color=coefficient>.25?'#70e0d3':'#53708e';
+    const arrows=coefficient>1e-12?`<path d="M${x2-7*ux+4*uy} ${y2-7*uy-4*ux}L${x2} ${y2}L${x2-7*ux-4*uy} ${y2-7*uy+4*ux}" fill="none" stroke="${color}" stroke-width="${Math.min(width,2.3)}"/>`:'';
+    return `<g><title>${tr(domain.nodes[from])} → ${tr(domain.nodes[to])}: ${decimal(coefficient)}</title><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${color}" stroke-width="${width}" ${coefficient<=1e-12?'stroke-dasharray="2 5" opacity=".45"':''}/>${arrows}</g>`;
+  }).join('');
+  const nodes=coords.map(([x,y],i)=>{
+    const color=colors[i], r=sizes[i];
+    return `<g tabindex="0" role="button" aria-pressed="${i===focus}" aria-label="${isEnglish()?'Select '+tr(domain.nodes[i]):domain.nodes[i]+' selected'}" data-node="${i}"><title>${tr(domain.nodes[i])}: ${decimal(data.response[i][frame])}</title>${i===focus?`<circle cx="${x}" cy="${y}" r="${r+5}" fill="none" stroke="${color}" stroke-opacity=".55"/>`:''}<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" fill-opacity=".22" stroke="${color}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3" fill="${color}"/><text x="${x}" y="${y+r+17}" text-anchor="middle">${tr(domain.nodes[i])}</text></g>`;
+  }).join('');
+  $('network').innerHTML=`<svg viewBox="0 0 310 280" role="group" aria-label="${isEnglish()?'Transmission network':'Transmission network'} · ${tr(active===0?'Scenario A':'Scenario B')} · t=${frame}">${edges}${nodes}</svg>`;
+  if(oldNode!==undefined) $('network').querySelector(`[data-node="${oldNode}"]`)?.focus();
+  $('now').textContent='t = '+frame;
+  $('time').max=conditions[0].horizon;
+  $('time').value=frame;
+  $('snapshot').textContent=`${tr(domain.nodes[focus])} ${isEnglish()?'mean response':' mean response'} ${decimal(data.response[focus][frame])} · ${tr(active===0?'Scenario A':'Scenario B')}`;
+}
+function render(){
+  const densityMode=isDensity();
+  const both=displayed();
+  const picked=densityMode?0:focus;
+  summary(both.map(series=>series[picked]));
+  $('pair-controls').hidden=!densityMode;
+  $('chart-title').textContent=tr(densityMode?'Sign-specific excess co-occurrence':'Node response over time');
+  $('table-title').textContent=tr(densityMode?'Peak comparison for excess co-occurrence':'Peak comparison by node');
+  const label=densityMode?tr(domain.nodes[focus])+' / '+tr(domain.nodes[Number($('partner').value)]):tr(domain.nodes[focus]);
+  const comparing=$('compare').checked;
+  const ordered=comparing?[1-active,active]:[active];
+  const datasets=ordered.flatMap(c=>both[c].map((values,i)=>({values,color:densityMode?colors[focus]:colors[i],highlight:c===active&&i===picked,dash:comparing&&c===1})));
+  drawChart('plot',datasets,{unit:tr(densityMode?'Excess co-occurrence (pp)':'Response (unitless)'),xLabel:tr('Elapsed step t'),label:isEnglish()?label+' time series':label+' time series',frame});
+  const priorLegend=document.activeElement?.closest('#legend button')?.dataset.node;
+  $('legend').innerHTML=domain.nodes.map((name,i)=>`<button data-node="${i}" aria-pressed="${i===focus}"><span class="swatch" style="--series:${colors[i]}"></span>${tr(name)}</button>`).join('')
+    +(comparing?`<span class="muted">${tr('A solid · B dashed')}</span>`:'');
+  if(priorLegend!==undefined) $('legend').querySelector(`[data-node="${priorLegend}"]`)?.focus();
+  $('rows').innerHTML=both[0].map((series,i)=>{
+    const a=peak(series),b=peak(both[1][i]);
+    return `<tr class="${i===picked?'selected':''}"><th scope="row">${densityMode?label:tr(domain.nodes[i])}</th><td>${times(a.times,'t')} <span class="muted">${tr(a.status)}</span></td><td>${decimal(a.overshoot)}</td><td>${times(b.times,'t')} <span class="muted">${tr(b.status)}</span></td><td>${decimal(b.overshoot)}</td><td>${plus(b.overshoot-a.overshoot)}</td></tr>`;
+  }).join('');
+  drawNetwork();
+}
+function setFrame(t){
+  frame=t;
+  const current=displayed(), picked=isDensity()?0:focus;
+  const ordered=$('compare').checked?[1-active,active]:[active];
+  drawChart('plot',ordered.flatMap(c=>current[c].map((values,i)=>({
+    values,color:isDensity()?colors[focus]:colors[i],highlight:c===active&&i===picked,dash:$('compare').checked&&c===1
+  }))),{unit:tr(isDensity()?'Excess co-occurrence (pp)':'Response (unitless)'),xLabel:tr('Elapsed step t'),label:$('chart-title').textContent,frame});
+  drawNetwork();
+}
+function stop(){
+  clearInterval(timer);
+  timer=null;
+  $('play').textContent=tr('Play');
+  $('play').setAttribute('aria-pressed',false);
+}
+function showTheory(show){
+  $('theory').hidden=!show;
+  $('lab').hidden=show;
+  $('showLab').setAttribute('aria-pressed',!show);
+  $('showTheory').setAttribute('aria-pressed',show);
+  $('model-note').textContent=tr(show?'Manuscript Section 3.1 · theoretical model':'Synthetic data · provisional network model');
+  if(show){stop();renderTheory();}
+}
+function renderTheory(){
+  syncRanges(theoryConfig,theory,'g');
+  const data=geometric(theory), p=peak(data);
+  $('theory-margin').textContent=plus(theory.b-(1-theory.lambda)*theory.a,4);
+  $('theory-peak').textContent=times(p.times,'h');
+  $('theory-status').textContent=tr(p.status);
+  $('theory-overshoot').textContent=decimal(p.overshoot,4);
+  drawChart('theory-plot',[{values:data,color:colors[0],highlight:true}],{unit:tr('Theoretical response xₕ'),xLabel:tr('Observation block h'),label:tr('Manuscript recurrence time series')});
+}
+function exportCSV(){
+  if(pending){cancelAnimationFrame(pending);recompute();}
+  const both=displayed();
+  const mode=isDensity();
+  const lines=[['model','domain','scenario','metric','series','signs','unit','t','value','peak_times','peak_status','overshoot','coupling','slope','gate','shock','common','specific','cutoff','seed','horizon','shock_source','replicates']];
+  both.forEach((series,caseIndex)=>series.forEach((values,i)=>{
+    const p=conditions[caseIndex];
+    const stats=peak(values);
+    const label=mode?tr(domain.nodes[focus],'en')+' / '+tr(domain.nodes[Number($('partner').value)],'en'):tr(domain.nodes[i],'en');
+    values.forEach((value,t)=>lines.push(['synthetic_network_v1','finance',caseIndex===0?'A':'B',mode?'excess_cooccurrence':'mean_response',label,mode?signPair().join('/'):'',mode?'pp':'dimensionless',t,value,stats.times.join('|'),english[stats.status]??stats.status,stats.overshoot,...Object.keys(config).map(key=>p[key]),p.seed,p.horizon,tr(domain.nodes[p.source],'en'),256]));
+  }));
+  const csv=lines.map(row=>row.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='DDIN-Overshoot-finance.csv';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+collectStrings();
+applyLanguage('en');
+registerRanges('controls',config,(key,value)=>{conditions[active][key]=value;syncRanges(config,conditions[active],'p');schedule();},'p');
+registerRanges('theory-controls',theoryConfig,(key,value)=>{theory[key]=value;renderTheory();},'g');
+
+for(const [id,index] of [['editA',0],['editB',1]]) $(id).addEventListener('click',()=>{active=index;syncLabControls();render();});
+$('reset').addEventListener('click',()=>{
+  const {seed,horizon}=conditions[0];
+  conditions[active]={...makeConditions()[active],seed,horizon};
+  syncLabControls();schedule();
+});
+$('copy').addEventListener('click',()=>{conditions[1-active]={...conditions[active]};syncLabControls();schedule();});
+$('source').addEventListener('change',event=>{conditions[active].source=Number(event.target.value);schedule();});
+for(const key of ['seed','horizon']) $(key).addEventListener('change',event=>{
+  const input=event.target;
+  const value=input.valueAsNumber;
+  if(!Number.isFinite(value)){input.value=conditions[0][key];return;}
+  input.value=Math.max(Number(input.min),Math.min(Number(input.max),Math.round(value)));
+  conditions.forEach(p=>p[key]=Number(input.value));schedule();
+});
+for(const id of ['compare','metric','partner','sign']) $(id).addEventListener('change',render);
+$('time').addEventListener('input',event=>{stop();setFrame(Number(event.target.value));});
+$('play').addEventListener('click',()=>{
+  if(timer){stop();return;}
+  if(frame>=conditions[0].horizon) setFrame(0);
+  $('play').textContent='Pause';
+  $('play').setAttribute('aria-pressed',true);
+  timer=setInterval(()=>{
+    setFrame(Math.min(frame+1,conditions[0].horizon));
+    if(frame===conditions[0].horizon) stop();
+  },250);
+});
+$('plot').addEventListener('click',event=>{
+  const svg=$('plot').querySelector('svg');
+  const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  const {W,L,R,last}=chartScale;
+  if(point.x<L||point.x>W-R) return;
+  stop();
+  setFrame(Math.round((point.x-L)*last/(W-L-R)));
+});
+for(const origin of ['legend','network']){
+  $(origin).addEventListener('click',event=>{
+    const node=event.target.closest('[data-node]');
+    if(node) choose(Number(node.dataset.node),origin);
+  });
+}
+$('network').addEventListener('keydown',event=>{
+  const node=event.target.closest('[data-node]');
+  if(node&&(event.key==='Enter'||event.key===' ')){event.preventDefault();choose(Number(node.dataset.node),'network');}
+});
+$('showTheory').addEventListener('click',()=>showTheory(true));
+$('showLab').addEventListener('click',()=>showTheory(false));
+$('theoryUnique').addEventListener('click',()=>{Object.assign(theory,theoryDefaults);renderTheory();});
+$('theoryTie').addEventListener('click',()=>{Object.assign(theory,theoryDefaults,{b:.03});renderTheory();});
+$('export').addEventListener('click',exportCSV);
+syncLabControls();
+syncPartner();
+recompute();
+
+if(new URLSearchParams(location.search).get('view')==='theory') showTheory(true);
+
+})();
+</script>
+</body>
+</html>
